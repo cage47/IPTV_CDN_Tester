@@ -1,3 +1,18 @@
+const BLOCKED_RANGES = [
+  /^127\./,
+  /^10\./,
+  /^192\.168\./,
+  /^172\.(1[6-9]|2\d|3[01])\./,
+  /^169\.254\./,           // link-local / AWS IMDSv1
+  /^0\.0\.0\.0$/,
+  /^localhost$/i,
+  /^(::1|::ffff:127\.|::ffff:0:127\.)/, // IPv6 loopback
+];
+
+function isBlockedHost(hostname) {
+  return BLOCKED_RANGES.some(r => r.test(hostname));
+}
+
 export default async function handler(req, res) {
   const targetUrl = req.query.url;
   const method = (req.query.method || 'GET').toUpperCase();
@@ -6,11 +21,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing url parameter' });
   }
 
-  // Basic validation
+  let parsed;
   try {
-    new URL(targetUrl);
+    parsed = new URL(targetUrl);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Bad protocol');
   } catch {
     return res.status(400).json({ error: 'Invalid URL' });
+  }
+
+  if (isBlockedHost(parsed.hostname)) {
+    return res.status(403).json({ error: 'Private addresses not allowed' });
   }
 
   try {

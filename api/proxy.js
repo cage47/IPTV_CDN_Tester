@@ -22,8 +22,10 @@ export default async function handler(req, res) {
     /^10\./,
     /^192\.168\./,
     /^172\.(1[6-9]|2\d|3[01])\./,
+    /^169\.254\./,           // link-local / AWS IMDSv1
+    /^0\.0\.0\.0$/,
     /^localhost$/i,
-    /^0\.0\.0\.0$/
+    /^(::1|::ffff:127\.|::ffff:0:127\.)/, // IPv6 loopback
   ];
   if (privateRanges.some(r => r.test(hostname))) {
     return res.status(403).json({ error: 'Private addresses not allowed' });
