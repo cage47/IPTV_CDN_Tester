@@ -608,7 +608,7 @@ async function handleRun() {
 async function testStream(url) {
   const PING_COUNT = 5;
   const THROUGHPUT_MS = 4000;
-  const BLOCK_STATUSES = new Set([401, 403, 511]);
+  const BLOCK_STATUSES = new Set([401, 403, 511, 884]); // 884 = Xtream panel custom block code
 
   // 1. Latency pings — record timing even for blocked responses
   const pings = [];
