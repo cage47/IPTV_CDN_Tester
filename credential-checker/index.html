@@ -478,10 +478,12 @@ async function displayXtreamResults(account, serverInfo, baseUrl) {
     }
   }
   const maxConn = account.maxConnections ?? 'N/A';
-  const isMultiLine = account.maxConnections > 1;
-  const activeConn = account.activeConnections != null
-    ? `${account.activeConnections} of ${account.maxConnections} in use`
-    : 'Not reported by panel';
+  let activeConn = 'Not reported by panel';
+  if (account.activeConnections != null) {
+    activeConn = account.maxConnections != null
+      ? `${account.activeConnections} of ${account.maxConnections} in use`
+      : String(account.activeConnections);
+  }
   const realUrl = baseUrl;
   let port = serverInfo.port || '80';
   try { port = serverInfo.port || new URL(baseUrl).port || '80'; } catch { /* use default */ }
@@ -501,11 +503,10 @@ async function displayXtreamResults(account, serverInfo, baseUrl) {
       <div class="result-label">Max Connections</div>
       <div class="result-value">${escHtml(maxConn)}</div>
     </div>
-    ${isMultiLine ? `
     <div class="result-row">
       <div class="result-label">Active Connections</div>
       <div class="result-value">${escHtml(activeConn)}</div>
-    </div>` : ''}
+    </div>
     <div class="result-row">
       <div class="result-label">Real URL</div>
       <div class="result-value">${escHtml(realUrl)}</div>
