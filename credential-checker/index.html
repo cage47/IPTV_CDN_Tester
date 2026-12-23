@@ -355,10 +355,16 @@ function parseXtreamAuth(data) {
 
   const rawStatus = ui.status ? String(ui.status).toLowerCase() : 'unknown';
   const expDate = normalizeExpDate(ui.exp_date);
-  const maxConnections = ui.max_connections != null ? parseInt(ui.max_connections, 10) : null;
+  const maxConnections = parseCount(ui.max_connections);
+  const activeConnections = parseCount(ui.active_cons ?? ui.active_conns);
   const formats = Array.isArray(ui.allowed_output_formats) ? ui.allowed_output_formats : [];
 
-  return { ok: true, account: { status: rawStatus, maxConnections, formats, expDate } };
+  return { ok: true, account: { status: rawStatus, maxConnections, activeConnections, formats, expDate } };
+}
+
+function parseCount(value) {
+  const n = parseInt(value, 10);
+  return Number.isNaN(n) ? null : n;
 }
 
 function normalizeExpDate(expDate) {
@@ -472,7 +478,10 @@ async function displayXtreamResults(account, serverInfo, baseUrl) {
     }
   }
   const maxConn = account.maxConnections ?? 'N/A';
-  const activeConn = 'N/A';
+  const isMultiLine = account.maxConnections > 1;
+  const activeConn = account.activeConnections != null
+    ? `${account.activeConnections} of ${account.maxConnections} in use`
+    : 'Not reported by panel';
   const realUrl = baseUrl;
   let port = serverInfo.port || '80';
   try { port = serverInfo.port || new URL(baseUrl).port || '80'; } catch { /* use default */ }
@@ -492,10 +501,11 @@ async function displayXtreamResults(account, serverInfo, baseUrl) {
       <div class="result-label">Max Connections</div>
       <div class="result-value">${escHtml(maxConn)}</div>
     </div>
+    ${isMultiLine ? `
     <div class="result-row">
       <div class="result-label">Active Connections</div>
       <div class="result-value">${escHtml(activeConn)}</div>
-    </div>
+    </div>` : ''}
     <div class="result-row">
       <div class="result-label">Real URL</div>
       <div class="result-value">${escHtml(realUrl)}</div>
